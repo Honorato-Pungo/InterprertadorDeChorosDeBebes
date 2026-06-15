@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "App Tá Chorando, O Quê?",
+    "slug": "app-ta-chorando-o-que",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "O aplicativo precisa acessar o microfone para detectar choro infantil",
+        "NSLocalNetworkUsageDescription": "O aplicativo usa a rede local para comunicação interna"
+      }
+    },
+    "android": {
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE"
+      ],
+      "package": "com.honoratopungo.apptachorandooque"
+    },
+    "web": {},
+    "plugins": [
+      "react-native-fast-tflite"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "your-project-id"
+      }
+    }
+  }
+}
