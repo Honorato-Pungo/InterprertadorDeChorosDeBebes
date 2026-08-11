@@ -1,19 +1,11 @@
-/**
- * Componente Indicador de Estado
- * Exibe o status atual do monitoramento e indicador visual
- */
-
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Animated,
-} from 'react-native';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
+import type { ClasseChoro } from '@services/inferenciaService';
+
 export interface IndicadorEstadoProps {
-  classe?: 'Choro' | 'Nao_Choro';
+  classe?: ClasseChoro;
   probabilidade?: number;
   isMonitoring?: boolean;
   status?: 'idle' | 'recording' | 'processing' | 'alert';
@@ -26,10 +18,11 @@ export const IndicadorEstado: React.FC<IndicadorEstadoProps> = ({
   status = 'idle',
 }) => {
   const [pulseAnim] = useState(new Animated.Value(1));
+  const isInvalid = classe === 'Inválido';
+  const hasClassification = Boolean(classe);
 
   useEffect(() => {
-    if (classe === 'Choro' && isMonitoring) {
-      // Animar pulso quando detectar choro
+    if (status === 'alert') {
       Animated.loop(
         Animated.sequence([
           Animated.timing(pulseAnim, {
@@ -47,41 +40,12 @@ export const IndicadorEstado: React.FC<IndicadorEstadoProps> = ({
     } else {
       pulseAnim.setValue(1);
     }
-  }, [classe, isMonitoring, pulseAnim]);
+  }, [pulseAnim, status]);
 
-  const getStatusColor = (): string => {
-    switch (status) {
-      case 'recording':
-        return '#ff6b6b';
-      case 'processing':
-        return '#ffd93d';
-      case 'alert':
-        return '#ff6b6b';
-      default:
-        return '#51cf66';
-    }
-  };
-
-  const getStatusText = (): string => {
-    switch (status) {
-      case 'recording':
-        return 'Gravando áudio...';
-      case 'processing':
-        return 'Processando áudio...';
-      case 'alert':
-        return '⚠️  CHORO DETECTADO';
-      default:
-        return '✓ Sistema pronto';
-    }
-  };
-
-  const indicatorColor = getStatusColor();
-  const backgroundColor =
-    classe === 'Choro' && isMonitoring ? '#2d3142' : '#1e1e1e';
+  const indicatorColor = getStatusColor(status);
 
   return (
-    <View style={[styles.container, { backgroundColor }]}>
-      {/* Indicador Superior */}
+    <View style={styles.container}>
       <View style={styles.indicatorContainer}>
         <Animated.View
           style={[
@@ -90,51 +54,36 @@ export const IndicadorEstado: React.FC<IndicadorEstadoProps> = ({
           ]}
         />
         <Text style={[styles.statusText, { color: indicatorColor }]}>
-          {getStatusText()}
+          {getStatusText(status)}
         </Text>
       </View>
 
-      {/* Seção de Resultado */}
-      {classe && (
+      {hasClassification && (
         <View style={styles.resultContainer}>
-          {classe === 'Choro' ? (
-            <LinearGradient
-              colors={['#ff6b6b40', '#ff6b6b20']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.resultGradient}
-            >
-              <Text style={styles.alertText}>🚨 ALERTA</Text>
-              <Text style={styles.classText}>Choro Detectado</Text>
-              <Text style={styles.probabilityText}>
-                {probabilidade.toFixed(1)}% de certeza
-              </Text>
-              <ProgressBar value={probabilidade / 100} color="#ff6b6b" />
-            </LinearGradient>
-          ) : (
-            <LinearGradient
-              colors={['#51cf6640', '#51cf6620']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.resultGradient}
-            >
-              <Text style={styles.alertText}>✓ NORMAL</Text>
-              <Text style={styles.classText}>Sem Choro</Text>
-              <Text style={styles.probabilityText}>
-                {(100 - probabilidade).toFixed(1)}% de certeza
-              </Text>
-              <ProgressBar value={(100 - probabilidade) / 100} color="#51cf66" />
-            </LinearGradient>
-          )}
+          <LinearGradient
+            colors={isInvalid ? ['#ffd43b40', '#ffd43b20'] : ['#51cf6640', '#51cf6620']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.resultGradient}
+          >
+            <Text style={[styles.alertText, { color: isInvalid ? '#ffd43b' : '#51cf66' }]}>
+              {isInvalid ? 'AUDIO INVALIDO' : 'CLASSIFICADO'}
+            </Text>
+            <Text style={styles.classText}>{classe}</Text>
+            <Text style={styles.probabilityText}>
+              {probabilidade.toFixed(1)}% de probabilidade
+            </Text>
+            <ProgressBar
+              value={probabilidade / 100}
+              color={isInvalid ? '#ffd43b' : '#51cf66'}
+            />
+          </LinearGradient>
         </View>
       )}
 
-      {/* Informações de Tempo */}
       {isMonitoring && (
         <View style={styles.timeInfo}>
-          <Text style={styles.timeText}>
-            Monitorando em tempo real...
-          </Text>
+          <Text style={styles.timeText}>Monitorando em tempo real...</Text>
         </View>
       )}
     </View>
@@ -157,6 +106,32 @@ const ProgressBar: React.FC<ProgressBarProps> = ({ value, color }) => (
   </View>
 );
 
+function getStatusColor(status: IndicadorEstadoProps['status']): string {
+  switch (status) {
+    case 'recording':
+      return '#ff6b6b';
+    case 'processing':
+      return '#ffd43b';
+    case 'alert':
+      return '#51cf66';
+    default:
+      return '#51cf66';
+  }
+}
+
+function getStatusText(status: IndicadorEstadoProps['status']): string {
+  switch (status) {
+    case 'recording':
+      return 'Gravando audio...';
+    case 'processing':
+      return 'Processando audio...';
+    case 'alert':
+      return 'Classificacao concluida';
+    default:
+      return 'Sistema pronto';
+  }
+}
+
 const styles = StyleSheet.create({
   container: {
     borderRadius: 16,
@@ -164,6 +139,7 @@ const styles = StyleSheet.create({
     marginVertical: 12,
     borderWidth: 1,
     borderColor: '#2d2d2d',
+    backgroundColor: '#1e1e1e',
   },
   indicatorContainer: {
     flexDirection: 'row',
@@ -187,14 +163,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     borderLeftWidth: 4,
-    borderLeftColor: '#ff6b6b',
+    borderLeftColor: '#51cf66',
   },
   alertText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#ff6b6b',
     textTransform: 'uppercase',
-    letterSpacing: 1,
     marginBottom: 4,
   },
   classText: {

@@ -1,12 +1,14 @@
 {
   "expo": {
-    "name": "App Tá Chorando, O Quê?",
-    "slug": "app-ta-chorando-o-que",
+    "name": "SICCI",
+    "slug": "sicci",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
+    "icon": "./assets/app-icon.png",
     "ios": {
       "supportsTablet": true,
+      "icon": "./assets/app-icon.png",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "O aplicativo precisa acessar o microfone para detectar choro infantil",
         "NSLocalNetworkUsageDescription": "O aplicativo usa a rede local para comunicação interna"
@@ -18,7 +20,8 @@
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.READ_EXTERNAL_STORAGE"
       ],
-      "package": "com.honoratopungo.apptachorandooque"
+      "package": "com.honoratopungo.apptachorandooque",
+      "icon": "./assets/app-icon.png"
     },
     "web": {},
     "plugins": [
@@ -26,7 +29,7 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "your-project-id"
+        "projectId": "16d88a76-9be8-4332-8301-91694deef0f1"
       }
     }
   }

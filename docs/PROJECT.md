@@ -13,7 +13,7 @@ Fornecer aos cuidadores uma ferramenta confiável para monitorar e entender o ch
 ## 🏆 Características Principais
 
 ### 📊 Análise Inteligente
-- Extração de 26 características MFCC
+- Extração de 101 características MFCC
 - Normalização StandardScaler
 - Modelo TensorFlow Lite treinado
 - Probabilidade de choro 0-100%
@@ -97,11 +97,11 @@ Fornecer aos cuidadores uma ferramenta confiável para monitorar e entender o ch
         ↓
 MFCC Extraction (13 coeficientes × T frames)
         ↓
-Estatísticas (13 médias + 13 desvios = 26 valores)
+Estatísticas (40 médias MFCC + 40 desvios MFCC + 12 chroma + 7 contrastes espectrais + ZCR + RMS = 101 valores)
         ↓
 Normalização (StandardScaler)
         ↓
-TensorFlow Lite (entrada: 26 floats)
+TensorFlow Lite (entrada: 101 floats)
         ↓
 Resultado (0.0 - 1.0)
         ↓

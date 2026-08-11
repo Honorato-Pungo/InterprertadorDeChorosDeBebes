@@ -1,4 +1,4 @@
-import { InferenciaResult } from '@services/inferenciaService';
+import { CLASSES_CHORO, ClasseChoro, InferenciaResult } from '@services/inferenciaService';
 
 type LogData = unknown;
 
@@ -79,7 +79,7 @@ export const validators = {
   isValidMFCC: (mfcc: number[]): boolean => {
     return (
       Array.isArray(mfcc) &&
-      mfcc.length === 26 &&
+      mfcc.length === 101 &&
       mfcc.every((value) => Number.isFinite(value))
     );
   },
@@ -92,9 +92,10 @@ export const validators = {
     const candidate = result as Partial<InferenciaResult>;
 
     return (
-      (candidate.classe === 'Choro' || candidate.classe === 'Nao_Choro') &&
-      typeof candidate.probabilidadeChoro === 'number' &&
-      validators.isValidProbability(candidate.probabilidadeChoro)
+      typeof candidate.classe === 'string' &&
+      (CLASSES_CHORO as readonly string[]).includes(candidate.classe) &&
+      typeof candidate.probabilidade === 'number' &&
+      validators.isValidProbability(candidate.probabilidade)
     );
   },
 };
@@ -112,7 +113,7 @@ export const formatter = {
     return date.toLocaleTimeString();
   },
 
-  className: (classe: 'Choro' | 'Nao_Choro'): string => {
-    return classe === 'Choro' ? 'CHORO' : 'NAO CHORO';
+  className: (classe: ClasseChoro): string => {
+    return classe.toUpperCase();
   },
 };

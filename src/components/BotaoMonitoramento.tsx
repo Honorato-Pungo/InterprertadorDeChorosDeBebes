@@ -56,12 +56,12 @@ export const BotaoMonitoramento: React.FC<BotaoMonitoramentoProps> = ({
         ) : (
           <>
             <Text style={[styles.buttonText, { color: textColor }]}>
-              {isMonitoring ? '⏹️  Parar Monitoramento' : '🎤  Iniciar Monitoramento'}
+              {isMonitoring ? 'Parar e guardar áudio' : 'Gravar áudio'}
             </Text>
             {isMonitoring && (
               <View style={styles.recordingIndicator}>
                 <View style={styles.recordingDot} />
-                <Text style={styles.recordingText}>Gravando...</Text>
+                <Text style={styles.recordingText}>A gravar...</Text>
               </View>
             )}
           </>

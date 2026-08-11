@@ -23,8 +23,8 @@ Este documento descreve o fluxo completo de processamento de áudio para detecç
 ┌────────────────────────▼────────────────────────────────────┐
 │               3. EXTRAÇÃO DE CARACTERÍSTICAS MFCC            │
 │                                                             │
-│  librosa.feature.mfcc(y=audio, sr=16000, n_mfcc=13)        │
-│  Retorna: Matriz [13 × T] onde T = número de frames        │
+│  librosa.feature.mfcc(y=audio, sr=16000, n_mfcc=40)        │
+│  Retorna: Matriz [40 × T] onde T = número de frames        │
 └────────────────────────┬────────────────────────────────────┘
                          │
 ┌────────────────────────▼────────────────────────────────────┐
@@ -34,7 +34,7 @@ Este documento descreve o fluxo completo de processamento de áudio para detecç
 │  - Média: np.mean(linha) → 1 valor                         │
 │  - Desvio: np.std(linha)  → 1 valor                        │
 │                                                             │
-│  Total: 13 + 13 = 26 características                       │
+│  Total: 40 + 40 + 12 + 7 + 1 + 1 = 101 características                       │
 └────────────────────────┬────────────────────────────────────┘
                          │
 ┌────────────────────────▼────────────────────────────────────┐
@@ -43,13 +43,13 @@ Este documento descreve o fluxo completo de processamento de áudio para detecç
 │  Para cada característica i:                               │
 │  x_normalizado = (x - media[i]) / desvio[i]                │
 │                                                             │
-│  Usa: normalizador.json com parâmetros pré-calculados      │
+│  Usa: media.json e desvio.json com parâmetros pré-calculados      │
 └────────────────────────┬────────────────────────────────────┘
                          │
 ┌────────────────────────▼────────────────────────────────────┐
 │           6. INFERÊNCIA (TensorFlow Lite)                    │
 │                                                             │
-│  Entrada: Float32Array[26]                                 │
+│  Entrada: Float32Array[101]                                 │
 │  Saída: Float32 entre 0 e 1                                │
 │                                                             │
 │  Interpretação:                                            │
@@ -89,31 +89,31 @@ interface AudioRecording {
 interface MFCCFeatures {
   means: number[];         // 13 valores (média de cada MFCC)
   stds: number[];          // 13 valores (desvio de cada MFCC)
-  combined: number[];      // 26 valores ([...means, ...stds])
+  combined: number[];      // 101 valores ([...means, ...stds])
 }
 ```
 
 ### Etapa 4: Estatísticas
 ```
-Entrada: Matriz MFCC [13 × T]
+Entrada: Matriz MFCC [40 × T]
            ┌─ C1   C2   C3  ... C13
            │ ├─ Frame1
            │ ├─ Frame2
            │ ├─ Frame3
            │ └─ ...
 
-Saída: 13 médias + 13 desvios = 26 valores
-       [m1, m2, ..., m13, σ1, σ2, ..., σ13]
+Saída: 40 médias MFCC + 40 desvios MFCC + 12 chroma + 7 contrastes espectrais + ZCR + RMS = 101 valores
+       [mfccMean1, ..., mfccMean40, mfccStd1, ..., mfccStd40, chroma1, ..., chroma12, contrast1, ..., contrast7, zcr, rms]
 ```
 
 ### Etapa 5: Normalização
 ```
-Entrada: [v1, v2, ..., v26]
+Entrada: [v1, v2, ..., v101]
 
 Fórmula para cada i:
   v_norm[i] = (v[i] - media[i]) / desvio[i]
 
-Saída: [v_norm1, v_norm2, ..., v_norm26]
+Saída: [v_norm1, v_norm2, ..., v_norm101]
 ```
 
 ### Etapa 6: Inferência
@@ -132,7 +132,7 @@ interface InferenciaResult {
 |-----------|-------|-----------|
 | Taxa de Amostragem | 16000 Hz | Deve ser exato |
 | N° de MFCC | 13 | Coeficientes extraídos |
-| N° de Características | 26 | 13 médias + 13 desvios |
+| N° de Características | 101 | 40 médias MFCC + 40 desvios MFCC + 12 chroma + 7 contrastes espectrais + ZCR + RMS |
 | Duração de Áudio | 4-6s | Modelo foi treinado assim |
 | Threshold | >= 0.5 | Limite para classificar como choro |
 | Normalizador | StandardScaler | Usar parâmetros pré-treinados |
@@ -150,7 +150,7 @@ Ideal: 4.5 a 5.5 segundos
 ```
 MFCC deve ser:
 - Array de números
-- Comprimento = 26
+- Comprimento = 101
 - Todos finitos (sem NaN ou Infinity)
 ```
 
@@ -199,7 +199,7 @@ const audioData = await wavConverter.extractAudioData(wavUri);
 const mfcc = mfccService.extractMFCC(audioData);
 // mfcc.means → 13 valores
 // mfcc.stds → 13 valores
-// mfcc.combined → 26 valores
+// mfcc.combined → 101 valores
 ```
 
 ### NormalizacaoService
@@ -209,7 +209,7 @@ await normalizacaoService.carregarNormalizador();
 
 // 5. Normalizar
 const normalized = normalizacaoService.normalizar(mfcc.combined);
-// normalized → 26 valores normalizados
+// normalized → 101 valores normalizados
 ```
 
 ### InferenciaService
@@ -230,7 +230,7 @@ const resultado = await inferenciaService.executarInferencia(normalized);
 console.log('MFCC Means:', mfcc.means);
 console.log('MFCC Stds:', mfcc.stds);
 console.log('MFCC Combined:', mfcc.combined);
-console.log('MFCC Length:', mfcc.combined.length); // Deve ser 26
+console.log('MFCC Length:', mfcc.combined.length); // Deve ser 101
 ```
 
 ### Verificar Normalização
@@ -253,7 +253,7 @@ console.log('Timestamp:', new Date(resultado.timestamp).toISOString());
 | Métrica | Esperado | Crítico |
 |---------|----------|---------|
 | Duração | 4.5-5.5s | ≥ 4.5s e ≤ 5.5s |
-| MFCC | 26 valores | Exatamente 26 |
+| MFCC | 101 valores | Exatamente 101 |
 | Valores NaN | 0 | Nenhum |
 | Taxa erro | < 5% | Validar em produção |
 | Tempo processamento | < 2s | < 5s |
@@ -263,7 +263,7 @@ console.log('Timestamp:', new Date(resultado.timestamp).toISOString());
 | Erro | Causa | Solução |
 |------|-------|---------|
 | "Áudio muito curto" | duration < 4.5s | Gravar por mais tempo |
-| "26 características esperadas" | MFCC ≠ 26 | Verificar geração de MFCC |
+| "101 características esperadas" | features ≠ 101 | Verificar geração de MFCC |
 | "Desvio zero" | std = 0 | Dados muito homogêneos |
 | "Modelo não encontrado" | modelo_choro.tflite missing | Adicionar arquivo em src/models |
 | NaN no resultado | Normalização com desvio=0 | Usar valores padrão |

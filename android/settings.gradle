@@ -44,7 +44,7 @@ if (getRNMinorVersion() >= 75) {
   }
 }
 
-rootProject.name = 'App Tá Chorando, O Quê'
+rootProject.name = 'SICCI'
 
 dependencyResolutionManagement {
   versionCatalogs {

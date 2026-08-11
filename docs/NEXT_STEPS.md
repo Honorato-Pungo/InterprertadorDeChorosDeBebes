@@ -68,7 +68,7 @@ src/
 - ✅ `utils/helpers.ts` - Funções auxiliares
 
 ### 📦 Modelos (1 arquivo de configuração)
-- ✅ `models/normalizador.json` - Exemplo de normalizador
+- ✅ `models/media.json e desvio.json` - Exemplo de normalizador
 
 ---
 
@@ -92,7 +92,7 @@ src/
 - ✅ Captura de áudio em tempo real (16kHz, Mono)
 - ✅ Gravação automática em WAV
 - ✅ Extração de MFCC (13 coeficientes)
-- ✅ Cálculo de estatísticas (26 características)
+- ✅ Cálculo de estatísticas (101 características)
 - ✅ Normalização StandardScaler
 - ✅ Inferência TensorFlow Lite
 - ✅ Exibição de resultados (Choro/Não Choro)
@@ -165,7 +165,7 @@ APPTaChorarOQue/
 ### 1. Adicionar Arquivos do Modelo (⚠️ OBRIGATÓRIO)
 ```
 [ ] Copiar modelo_choro.tflite → src/models/
-[ ] Atualizar normalizador.json com valores reais
+[ ] Atualizar media.json e desvio.json com valores reais
 ```
 
 ### 2. Instalar e Testar

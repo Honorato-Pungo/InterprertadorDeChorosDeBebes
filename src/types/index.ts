@@ -1,19 +1,27 @@
-/**
- * Tipos TypeScript compartilhados
- */
+import type { ClasseChoro, ClasseProbabilidade } from '@services/inferenciaService';
 
 export interface DetectionResult {
-  classe: 'Choro' | 'Nao_Choro';
-  probabilidadeChoro: number;
+  classe: ClasseChoro;
+  classeMaisProvavel: ClasseChoro;
+  indiceClasse: number;
+  probabilidade: number;
+  probabilidades: ClasseProbabilidade[];
   confianca: number;
   timestamp: number;
 }
 
-export interface MFCCResult {
-  means: number[];
-  stds: number[];
+export interface AudioFeatureResult {
+  mfccMeans: number[];
+  mfccStds: number[];
+  chromaMeans: number[];
+  spectralContrastMeans: number[];
+  zcr: number;
+  rms: number;
+  names: string[];
   combined: number[];
 }
+
+export type MFCCResult = AudioFeatureResult;
 
 export interface AudioConfig {
   sampleRate: number;

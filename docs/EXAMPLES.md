@@ -78,7 +78,7 @@ const mfcc = mfccService.extractMFCC(audioData);
 
 console.log('MFCC Médias:', mfcc.means);        // 13 valores
 console.log('MFCC Desvios:', mfcc.stds);        // 13 valores
-console.log('MFCC Combinado:', mfcc.combined);  // 26 valores
+console.log('MFCC Combinado:', mfcc.combined);  // 101 valores
 ```
 
 ### 5. Normalizar Características
@@ -90,7 +90,7 @@ import normalizacaoService from '@services/normalizacaoService';
 await normalizacaoService.carregarNormalizador();
 
 // Normalizar características
-const mfccCombinado = [/* 26 valores */];
+const mfccCombinado = [/* 101 valores */];
 const normalized = normalizacaoService.normalizar(mfccCombinado);
 
 console.log('Características normalizadas:', normalized);
@@ -105,7 +105,7 @@ import inferenciaService from '@services/inferenciaService';
 await inferenciaService.carregarModelo();
 
 // Executar inferência
-const normalized = [/* 26 valores normalizados */];
+const normalized = [/* 101 valores normalizados */];
 const resultado = await inferenciaService.executarInferencia(normalized);
 
 console.log(`Classe: ${resultado.classe}`);
@@ -240,7 +240,7 @@ async function testarMFCC() {
 
   const mfcc = mfccService.extractMFCC(fakeAudio);
   
-  console.log('MFCC Length:', mfcc.combined.length); // Deve ser 26
+  console.log('MFCC Length:', mfcc.combined.length); // Deve ser 101
   console.log('Todas as características válidas:', 
     mfcc.combined.every(v => !isNaN(v) && isFinite(v))
   );

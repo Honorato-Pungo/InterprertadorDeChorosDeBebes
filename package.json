@@ -1,5 +1,5 @@
 {
-  "name": "app-choraro-que",
+  "name": "sicci",
   "version": "1.0.0",
   "description": "Aplicativo móvel para detecção de choro infantil em tempo real usando React Native e TensorFlow Lite",
   "main": "node_modules/expo/AppEntry.js",
@@ -38,5 +38,12 @@
     "eslint-plugin-react-native": "^5.0.0",
     "typescript": "~5.3.3"
   },
-  "private": true
+  "private": true,
+  "expo": {
+    "doctor": {
+      "appConfigFieldsNotSyncedCheck": {
+        "enabled": false
+      }
+    }
+  }
 }

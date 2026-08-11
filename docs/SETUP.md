@@ -9,7 +9,7 @@ Este guia ajuda você a configurar o projeto e começar a usar o aplicativo.
 - [ ] Projeto clonado/baixado
 - [ ] Dependências instaladas com `npm install`
 - [ ] Arquivo `modelo_choro.tflite` adicionado em `src/models/`
-- [ ] Arquivo `normalizador.json` configurado em `src/models/`
+- [ ] Arquivo `media.json e desvio.json` configurado em `src/models/`
 - [ ] Verificado se há erros de compilação TypeScript
 
 ## 🚀 Passos Rápidos
@@ -34,7 +34,7 @@ npm run type-check
    - Verifique se o arquivo tem a extensão `.tflite`
 
 2. **Copiar normalizador:**
-   - Coloque `normalizador.json` em `src/models/`
+   - Coloque `media.json e desvio.json` em `src/models/`
    - Formato esperado:
      ```json
      {
@@ -71,7 +71,7 @@ npm run ios
 | `src/services/audioService.ts` | Captura de áudio |
 | `src/services/mfccService.ts` | Extração MFCC |
 | `src/models/modelo_choro.tflite` | Modelo ML (**adicionar**) |
-| `src/models/normalizador.json` | Parâmetros de normalização (**adicionar**) |
+| `src/models/media.json e desvio.json` | Parâmetros de normalização (**adicionar**) |
 
 ## 🔍 Verificação de Erros
 

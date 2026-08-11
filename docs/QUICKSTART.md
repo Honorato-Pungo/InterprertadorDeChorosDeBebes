@@ -33,7 +33,7 @@ npm install
 
 ### 3️⃣ Adicionar Modelo
 - Coloque `modelo_choro.tflite` em `src/models/`
-- Coloque `normalizador.json` em `src/models/`
+- Coloque `media.json e desvio.json` em `src/models/`
 
 ### 4️⃣ Executar
 ```bash

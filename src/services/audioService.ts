@@ -3,17 +3,26 @@
  */
 
 import { Audio, InterruptionModeAndroid, InterruptionModeIOS } from 'expo-av';
+import { NativeModules } from 'react-native';
 
 export interface AudioRecording {
   uri: string;
   duration: number;
 }
 
+type AndroidWavRecorderModule = {
+  startRecording: () => Promise<string>;
+  stopRecording: () => Promise<AudioRecording>;
+  isRecording: () => Promise<boolean>;
+};
+
+const AndroidWavRecorder =
+  NativeModules.AndroidWavRecorder as AndroidWavRecorderModule | undefined;
+
 export class AudioService {
-  private recorder: Audio.Recording | null = null;
-  private sound: Audio.Sound | null = null;
   private isRecording = false;
   private recordingStartedAt = 0;
+  private currentUri = '';
 
   async initialize(): Promise<void> {
     const permission = await Audio.requestPermissionsAsync();
@@ -37,44 +46,45 @@ export class AudioService {
 
   async startRecording(): Promise<string> {
     if (this.isRecording) {
-      return this.recorder?.getURI() ?? '';
+      return this.currentUri;
     }
 
-    this.recorder = new Audio.Recording();
-    await this.recorder.prepareToRecordAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
-    await this.recorder.startAsync();
+    if (!AndroidWavRecorder) {
+      throw new Error('Gravador WAV nativo Android nao esta disponivel');
+    }
+
+    const uri = await AndroidWavRecorder.startRecording();
 
     this.isRecording = true;
     this.recordingStartedAt = Date.now();
+    this.currentUri = uri;
 
-    console.log('AudioService: gravacao iniciada');
-    return this.recorder.getURI() ?? '';
+    console.log('AudioService: gravacao WAV PCM iniciada');
+    return uri;
   }
 
   async stopRecording(): Promise<AudioRecording> {
-    if (!this.isRecording || !this.recorder) {
+    if (!this.isRecording) {
       throw new Error('Nenhuma gravacao em andamento');
     }
 
-    const duration = this.getRecordingDuration();
-    await this.recorder.stopAndUnloadAsync();
+    if (!AndroidWavRecorder) {
+      throw new Error('Gravador WAV nativo Android nao esta disponivel');
+    }
+
+    const recording = await AndroidWavRecorder.stopRecording();
     this.isRecording = false;
+    this.currentUri = '';
 
-    const uri = this.recorder.getURI();
-    this.recorder = null;
-
-    if (!uri) {
+    if (!recording.uri) {
       throw new Error('Falha ao obter URI do audio gravado');
     }
 
     console.log('AudioService: gravacao parada com sucesso');
-    console.log(`AudioService: arquivo salvo em: ${uri}`);
-    console.log(`AudioService: duracao: ${duration}s`);
+    console.log(`AudioService: arquivo WAV salvo em: ${recording.uri}`);
+    console.log(`AudioService: duracao: ${recording.duration}s`);
 
-    return {
-      uri,
-      duration,
-    };
+    return recording;
   }
 
   getRecordingDuration(): number {
@@ -91,20 +101,15 @@ export class AudioService {
 
   async cleanup(): Promise<void> {
     try {
-      if (this.recorder && this.isRecording) {
-        await this.recorder.stopAndUnloadAsync();
-      }
-
-      if (this.sound) {
-        await this.sound.unloadAsync();
+      if (AndroidWavRecorder && this.isRecording) {
+        await AndroidWavRecorder.stopRecording();
       }
     } catch (error) {
       console.error('AudioService: erro ao limpar recursos:', error);
     } finally {
-      this.recorder = null;
-      this.sound = null;
       this.isRecording = false;
       this.recordingStartedAt = 0;
+      this.currentUri = '';
     }
   }
 }

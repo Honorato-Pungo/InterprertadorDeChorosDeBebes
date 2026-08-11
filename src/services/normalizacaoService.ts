@@ -1,11 +1,7 @@
-/**
- * Serviço de Normalização
- * Responsável por normalizar características usando StandardScaler
- */
-
 import * as FileSystem from 'expo-file-system';
 
-import normalizadorBundled from '../models/normalizador.json';
+import desviosBundled from '../models/desvio.json';
+import mediasBundled from '../models/media.json';
 
 export interface ScalerParams {
   media: number[];
@@ -14,136 +10,108 @@ export interface ScalerParams {
 
 export class NormalizacaoService {
   private scaler: ScalerParams | null = null;
-  private scalerPath: string = `${FileSystem.documentDirectory}normalizador.json`;
+  private scalerPath = `${FileSystem.documentDirectory}normalizador.json`;
 
-  /**
-   * Carregar parâmetros do normalizador
-   */
   async carregarNormalizador(): Promise<ScalerParams> {
     try {
-      console.log('NormalizacaoService: Carregando normalizador');
+      console.log('NormalizacaoService: carregando medias e desvios bundled');
 
-      // Verificar se arquivo existe
-      const fileInfo = await FileSystem.getInfoAsync(this.scalerPath);
-
-      if (!fileInfo.exists) {
-        // Se não existir, usar valores padrão
-        console.warn(
-          'NormalizacaoService: Arquivo normalizador não encontrado, usando defaults'
-        );
-        this.scaler = this.validarScaler(normalizadorBundled as ScalerParams);
-        return this.scaler;
-      }
-
-      // Ler arquivo JSON
-      const content = await FileSystem.readAsStringAsync(this.scalerPath);
-      this.scaler = this.validarScaler(JSON.parse(content) as ScalerParams);
-
-      console.log('NormalizacaoService: Normalizador carregado com sucesso');
-      return this.scaler;
-    } catch (error) {
-      console.error('NormalizacaoService: Erro ao carregar normalizador:', error);
-      this.scaler = this.getDefaultScaler();
-      return this.scaler;
-    }
-  }
-
-  /**
-   * Salvar parâmetros do normalizador
-   */
-  async salvarNormalizador(scaler: ScalerParams): Promise<void> {
-    try {
-      console.log('NormalizacaoService: Salvando normalizador');
-
-      const content = JSON.stringify(scaler, null, 2);
-      await FileSystem.writeAsStringAsync(this.scalerPath, content);
-
-      this.scaler = scaler;
-      console.log('NormalizacaoService: Normalizador salvo com sucesso');
-    } catch (error) {
-      console.error('NormalizacaoService: Erro ao salvar normalizador:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Normalizar características usando StandardScaler
-   * @param features Array de 26 características
-   * @returns Array normalizado
-   */
-  normalizar(features: number[]): number[] {
-    try {
-      if (!this.scaler) {
-        throw new Error('Normalizador não foi carregado');
-      }
-
-      if (features.length !== 26) {
-        throw new Error(
-          `Esperado 26 características, recebido ${features.length}`
-        );
-      }
-
-      const normalized = features.map((valor, i) => {
-        const media = this.scaler!.media[i];
-        const desvio = this.scaler!.desvio[i];
-
-        // StandardScaler: (x - media) / desvio
-        if (desvio === 0) {
-          console.warn(
-            `NormalizacaoService: Desvio zero na característica ${i}`
-          );
-          return 0;
-        }
-
-        return (valor - media) / desvio;
+      this.scaler = this.validarScaler({
+        media: this.validarVetor(mediasBundled, 'media'),
+        desvio: this.validarVetor(desviosBundled, 'desvio'),
       });
 
-      return normalized;
+      console.log(
+        `NormalizacaoService: normalizador carregado com ${this.scaler.media.length} features`
+      );
+      return this.scaler;
     } catch (error) {
-      console.error('NormalizacaoService: Erro ao normalizar:', error);
+      console.error('NormalizacaoService: erro ao carregar normalizador:', error);
       throw error;
     }
   }
 
-  /**
-   * Obter scaler padrão (valores de exemplo)
-   * Esses valores devem ser substituídos pelos reais após treinamento
-   */
-  private getDefaultScaler(): ScalerParams {
-    return {
-      media: Array(13).fill(0).concat(Array(13).fill(0)), // 26 zeros
-      desvio: Array(13).fill(1).concat(Array(13).fill(1)), // 26 uns
-    };
+  async salvarNormalizador(scaler: ScalerParams): Promise<void> {
+    const validScaler = this.validarScaler(scaler);
+    const content = JSON.stringify(validScaler, null, 2);
+
+    await FileSystem.writeAsStringAsync(this.scalerPath, content);
+    this.scaler = validScaler;
+    console.log('NormalizacaoService: normalizador salvo com sucesso');
   }
 
-  /**
-   * Verificar se normalizador está carregado
-   */
+  normalizar(features: number[]): number[] {
+    if (!this.scaler) {
+      throw new Error('Normalizador nao foi carregado');
+    }
+
+    if (features.length !== this.scaler.media.length) {
+      throw new Error(
+        [
+          'Quantidade de features incompativel com o normalizador.',
+          `Recebido: ${features.length}`,
+          `Esperado pelo scaler: ${this.scaler.media.length}`,
+        ].join(' ')
+      );
+    }
+
+    const normalized = features.map((value, index) => {
+      const mean = this.scaler?.media[index] ?? 0;
+      const rawStd = this.scaler?.desvio[index] ?? 1;
+      const std = rawStd === 0 ? 1 : rawStd;
+
+      return (value - mean) / std;
+    });
+
+    console.log(
+      `NormalizacaoService: features normalizadas (${normalized.length}) sem alterar vetor original`
+    );
+    return normalized;
+  }
+
   isLoaded(): boolean {
     return this.scaler !== null;
   }
 
-  /**
-   * Obter parâmetros atuais do normalizador
-   */
   getScalerParams(): ScalerParams | null {
     return this.scaler;
   }
 
-  /**
-   * Resetar normalizador
-   */
+  getFeatureCount(): number | null {
+    return this.scaler?.media.length ?? null;
+  }
+
   resetScaler(): void {
     this.scaler = null;
-    console.log('NormalizacaoService: Normalizador resetado');
+    console.log('NormalizacaoService: normalizador resetado');
+  }
+
+  private validarVetor(raw: unknown, nome: 'media' | 'desvio'): number[] {
+    if (!Array.isArray(raw)) {
+      throw new Error(`${nome}.json invalido: esperado um array de numeros`);
+    }
+
+    return raw.map(Number);
   }
 
   private validarScaler(scaler: ScalerParams): ScalerParams {
-    if (scaler.media.length !== 26 || scaler.desvio.length !== 26) {
-      console.warn(
-        'NormalizacaoService: normalizador invalido, usando defaults'
+    if (scaler.media.length === 0 || scaler.desvio.length === 0) {
+      throw new Error('Normalizador invalido: arrays vazios');
+    }
+
+    if (scaler.media.length !== scaler.desvio.length) {
+      throw new Error(
+        `Normalizador invalido: media tem ${scaler.media.length}, desvio tem ${scaler.desvio.length}`
       );
-      return this.getDefaultScaler();
+    }
+
+    const invalidMean = scaler.media.findIndex((value) => !Number.isFinite(value));
+    const invalidStd = scaler.desvio.findIndex((value) => !Number.isFinite(value));
+
+    if (invalidMean >= 0 || invalidStd >= 0) {
+      throw new Error(
+        `Normalizador invalido: valor nao-finito em media[${invalidMean}] ou desvio[${invalidStd}]`
+      );
     }
 
     return scaler;

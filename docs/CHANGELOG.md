@@ -8,7 +8,7 @@ Todas as alterações notáveis neste projeto serão documentadas neste arquivo.
 - ✅ Captura de áudio em tempo real com Expo Audio
 - ✅ Conversão obrigatória para formato WAV
 - ✅ Extração de características MFCC (13 coeficientes)
-- ✅ Cálculo de média e desvio padrão (26 características)
+- ✅ Cálculo de média e desvio padrão (101 características)
 - ✅ Normalização StandardScaler com parâmetros pré-treinados
 - ✅ Inferência com TensorFlow Lite
 - ✅ Interface React Native moderna

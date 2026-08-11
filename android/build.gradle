@@ -8,11 +8,13 @@ buildscript {
         targetSdkVersion = Integer.parseInt(findProperty('android.targetSdkVersion') ?: '34')
         kotlinVersion = findProperty('android.kotlinVersion') ?: '1.9.23'
 
-        ndkVersion = "27.1.12297006"
+        ndkVersion = "26.1.10909125"
     }
     repositories {
         google()
         mavenCentral()
+        maven { url 'https://maven.google.com' }
+        maven { url 'https://repo1.maven.org/maven2' }
     }
     dependencies {
         classpath('com.android.tools.build:gradle')
@@ -36,6 +38,32 @@ allprojects {
 
         google()
         mavenCentral()
+        maven { url 'https://maven.google.com' }
+        maven { url 'https://repo1.maven.org/maven2' }
         maven { url 'https://www.jitpack.io' }
+    }
+}
+
+subprojects { subproject ->
+    if (subproject.name == "react-native-fast-tflite") {
+        subproject.afterEvaluate {
+            if (subproject.plugins.hasPlugin("com.android.library")) {
+                def requestedArchitectures = (rootProject.findProperty("reactNativeArchitectures") ?: "")
+                    .split(",")
+                    .collect { it.trim() }
+                    .findAll { it }
+
+                if (!requestedArchitectures.isEmpty()) {
+                    subproject.android.defaultConfig.ndk.abiFilters.clear()
+                    subproject.android.defaultConfig.ndk.abiFilters.addAll(requestedArchitectures)
+                    subproject.android.defaultConfig.externalNativeBuild.cmake.abiFilters.clear()
+                    subproject.android.defaultConfig.externalNativeBuild.cmake.abiFilters.addAll(requestedArchitectures)
+                }
+
+                subproject.android.defaultConfig.externalNativeBuild.cmake {
+                    cppFlags "-Wno-unused-result"
+                }
+            }
+        }
     }
 }

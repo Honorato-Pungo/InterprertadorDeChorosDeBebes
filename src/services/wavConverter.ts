@@ -22,40 +22,23 @@ type DataChunk = {
 };
 
 export class WavConverter {
-  private readonly fallbackSampleRate = 16000;
-  private readonly fallbackDurationSeconds = 5;
   private readonly targetSampleRate = 16000;
-  private readonly targetDurationSeconds = 5;
 
-  async convertToWav(audioUri: string, outputPath?: string): Promise<string> {
+  async convertToWav(audioUri: string): Promise<string> {
     try {
       console.log('WavConverter: iniciando conversao para WAV');
       console.log(`WavConverter: entrada: ${audioUri}`);
 
-      const wavPath =
-        outputPath || `${FileSystem.documentDirectory}audio_${Date.now()}.wav`;
-
       if (audioUri.toLowerCase().endsWith('.wav')) {
-        await FileSystem.copyAsync({
-          from: audioUri,
-          to: wavPath,
-        });
-        console.log('WavConverter: arquivo WAV copiado com sucesso');
-        return wavPath;
+        // The native recorder already creates a WAV file. Reading it directly
+        // avoids an unnecessary filesystem copy before every classification.
+        return audioUri;
       }
 
-      const audioData = await FileSystem.readAsStringAsync(audioUri, {
-        encoding: FileSystem.EncodingType.Base64,
-      });
-
-      await FileSystem.writeAsStringAsync(wavPath, audioData, {
-        encoding: FileSystem.EncodingType.Base64,
-      });
-
       console.warn(
-        'WavConverter: arquivo nao-WAV copiado sem decodificacao PCM; use WAV PCM para inferencia real'
+        'WavConverter: arquivo nao-WAV detectado; use WAV PCM 16-bit para inferencia real'
       );
-      return wavPath;
+      return audioUri;
     } catch (error) {
       console.error('WavConverter: erro na conversao:', error);
       throw error;
@@ -72,21 +55,24 @@ export class WavConverter {
       const bytes = this.base64ToBytes(wavData);
 
       if (bytes.length < 44) {
-        console.warn('WavConverter: arquivo pequeno demais, usando silencio');
-        return this.createSilentAudio();
+        throw new Error('Arquivo de audio invalido: WAV pequeno demais');
       }
 
       const header = this.parseWavHeader(bytes);
       if (!this.isValidWavHeader(header)) {
-        console.warn('WavConverter: WAV PCM 16-bit invalido, usando silencio');
-        return this.createSilentAudio();
+        throw new Error('Formato invalido: use WAV PCM 16-bit');
       }
+
+      console.log(
+        `WavConverter: WAV audioFormat=${header.audioFormat}, canais=${header.numChannels}, sampleRate=${header.sampleRate}, bits=${header.bitsPerSample}`
+      );
 
       const dataChunk = this.findDataChunk(bytes);
       if (!dataChunk) {
-        console.warn('WavConverter: chunk data nao encontrado, usando silencio');
-        return this.createSilentAudio();
+        throw new Error('Formato invalido: chunk data nao encontrado no WAV');
       }
+
+      console.log(`WavConverter: data chunk=${dataChunk.size} bytes`);
 
       const audioBytes = bytes.slice(dataChunk.offset, dataChunk.offset + dataChunk.size);
       const monoAudio = this.decodePcm16ToMono(audioBytes, header.numChannels);
@@ -95,13 +81,12 @@ export class WavConverter {
         header.sampleRate,
         this.targetSampleRate
       );
-      const fitted = this.fitToTargetDuration(resampled);
 
       console.log(
-        `WavConverter: audio normalizado para ${fitted.length} amostras (${this.targetDurationSeconds}s)`
+        `WavConverter: audio final mono ${this.targetSampleRate}Hz com ${resampled.length} amostras`
       );
 
-      return fitted;
+      return resampled;
     } catch (error) {
       console.error('WavConverter: erro ao extrair dados:', error);
       throw error;
@@ -219,22 +204,12 @@ export class WavConverter {
     return resampled;
   }
 
-  private fitToTargetDuration(audioData: Float32Array): Float32Array {
-    const targetLength = this.targetSampleRate * this.targetDurationSeconds;
-    const fitted = new Float32Array(targetLength);
-    fitted.set(audioData.slice(0, targetLength));
-    return fitted;
-  }
-
   private bytesToAscii(bytes: Uint8Array): string {
     return Array.from(bytes)
       .map((byte) => String.fromCharCode(byte))
       .join('');
   }
 
-  private createSilentAudio(): Float32Array {
-    return new Float32Array(this.fallbackSampleRate * this.fallbackDurationSeconds);
-  }
 }
 
 export default new WavConverter();

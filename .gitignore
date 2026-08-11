@@ -33,3 +33,8 @@ yarn-error.*
 # Build outputs
 build/
 dist/
+# Local Android / build artifacts
+.gradle-sicci/
+android/hs_err_pid*.log
+android/replay_pid*.log
+*.log

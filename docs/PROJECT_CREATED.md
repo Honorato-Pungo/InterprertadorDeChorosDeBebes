@@ -113,7 +113,7 @@
 
 ### 🗂️ Modelos (1 arquivo)
 
-- ✅ `src/models/normalizador.json` - Exemplo de normalizador
+- ✅ `src/models/media.json e desvio.json` - Exemplo de normalizador
 
 ### 📜 Licença (1 arquivo)
 
@@ -149,7 +149,7 @@
 
 3. **Normalização**
    - StandardScaler implementado
-   - Carregamento de normalizador.json
+   - Carregamento de media.json e desvio.json
    - Tratamento de desvio zero
 
 4. **Inferência TensorFlow Lite**
@@ -176,7 +176,7 @@
 ```bash
 # Copie estes arquivos para o projeto:
 modelo_choro.tflite → src/models/
-normalizador.json → src/models/ (com valores reais)
+media.json e desvio.json → src/models/ (com valores reais)
 ```
 
 ### 2️⃣ Instalar Dependências

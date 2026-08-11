@@ -23,7 +23,7 @@ APPTaChorarOQue/
 │   │
 │   ├── models/
 │   │   ├── modelo_choro.tflite            # Modelo ML (adicionar)
-│   │   └── normalizador.json              # Parâmetros de normalização
+│   │   └── media.json e desvio.json              # Parâmetros de normalização
 │   │
 │   ├── types/
 │   │   └── index.ts                       # Definições de tipos TypeScript
@@ -84,7 +84,7 @@ Custom hooks React:
 ### `src/models/`
 Arquivos do modelo de ML:
 - **modelo_choro.tflite**: Arquivo do modelo (adicione aqui)
-- **normalizador.json**: Parâmetros de normalização (adicione aqui)
+- **media.json e desvio.json**: Parâmetros de normalização (adicione aqui)
 
 ### `src/types/`
 Definições de tipos TypeScript compartilhados
@@ -142,7 +142,7 @@ App.tsx
    - Copie `modelo_choro.tflite` para `src/models/`
 
 2. **Adicionar Normalizador**
-   - Copie `normalizador.json` para `src/models/`
+   - Copie `media.json e desvio.json` para `src/models/`
 
 3. **Instalar Dependências**
    ```bash
